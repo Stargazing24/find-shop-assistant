@@ -7,8 +7,8 @@
 // 切换方法：网址加 ?backend=cloud 或 ?backend=local（会记住）；或修改下面的 DEFAULT_BACKEND。
 // 以后迁移后端：重写 backend-cloud.js，或者新增一个实现了同样方法的文件，在这里切换。
 //
-// 页面使用前需先加载（classic script）：SDK → /config.js → /app.js（提供 callLLM 和云端连接），
-// 然后在 <script type="module"> 里 import 本文件。
+// AI 调用（找店解析/回答、菜单识别）走本地服务 POST /api/llm（server.mjs → OpenRouter），浏览器不持有 key。
+// 云端模式仍需页面先加载 SDK → /config.js → /app.js（提供云端连接）。
 //
 // ─────────────────────────────────────────────────────────────────────────────
 // 数据结构见 SPEC.md 第 4 节（Shop / Dish / Promotion）。所有函数失败时抛出 Error（logEvent 除外）。
@@ -78,9 +78,41 @@ export function setBackend(mode) {
   location.href = u.toString();
 }
 
-function callLLM(args) {
-  if (!window.App || !window.App.callLLM) throw new Error("AI 服务未加载（缺少 app.js）");
-  return window.App.callLLM(args);
+// ---------------- AI 调用 ----------------
+// 浏览器只请求本地服务 /api/llm（server.mjs），由本地服务带 key 调用 OpenRouter。
+// 浏览器端没有任何 key。模型、max_tokens、temperature 都由服务端按 purpose 决定。
+export const AI_UNAVAILABLE = "AI 暂时不可用，可以用筛选按钮";
+let lastModel = null;
+
+function purposeOf({ system, images }) {
+  if (images && images.length) return "extract";
+  if (system === core.PROMPTS.PARSER.system) return "parse";
+  return "answer";
+}
+
+async function callLLM(args) {
+  let res;
+  try {
+    res = await fetch("/api/llm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ purpose: purposeOf(args), system: args.system, user: args.user, images: args.images }),
+    });
+  } catch { throw new Error(AI_UNAVAILABLE); }
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || typeof data.text !== "string") throw new Error(AI_UNAVAILABLE);
+  lastModel = data.model || lastModel;
+  return data.text;
+}
+
+// 记录本次流程里 AI 是否失败过（core 会吞掉异常并退回规则解析/模板回答）
+function trackedLLM() {
+  const state = { failed: 0, ok: 0 };
+  const fn = async (args) => {
+    try { const t = await callLLM(args); state.ok++; return t; }
+    catch (e) { state.failed++; throw e; }
+  };
+  return { fn, state };
 }
 
 // ---------------- 学生 ----------------
@@ -112,7 +144,13 @@ export async function getShop(id) {
 
 export async function findShops(query) {
   const { shops, dishes } = await getVerifiedShopsAndDishes();
-  const result = await core.runFindPipeline({ query, nowISO: new Date().toISOString(), shops, dishes, callLLM, includeDemo: DEMO_MODE });
+  const llm = trackedLLM();
+  const result = await core.runFindPipeline({ query, nowISO: new Date().toISOString(), shops, dishes, callLLM: llm.fn, includeDemo: DEMO_MODE });
+  // AI 一次都没成功：结果来自规则解析 + 模板回答，明确告诉学生
+  if (llm.state.failed > 0 && llm.state.ok === 0) {
+    result.aiUnavailable = true;
+    result.answer = AI_UNAVAILABLE + "。下面是按规则筛出的结果：\n" + (result.answer || "");
+  }
   B.insertQueryLog({
     query,
     filters: result.filters,
@@ -124,7 +162,7 @@ export async function findShops(query) {
     timings: result.timings,
     prompt_versions: result.promptVersions,
     guard: result.guard,
-    model: (window.APP_CONFIG && window.APP_CONFIG.model) || null,
+    model: lastModel,
   }).catch((e) => console.warn("写入 query_logs 失败", e));
   return result;
 }
@@ -162,11 +200,14 @@ export function logEvent(e) {
 }
 
 // ---------------- 商家 ----------------
-export function extractMenu(images) {
-  return core.runExtraction({ images, callLLM });
+export async function extractMenu(images) {
+  const llm = trackedLLM();
+  const r = await core.runExtraction({ images, callLLM: llm.fn });
+  if (llm.state.failed > 0 && llm.state.ok === 0) throw new Error(AI_UNAVAILABLE);
+  return r;
 }
 export function logExtraction(entry) {
-  Promise.resolve().then(() => B.insertExtractionLog(entry)).catch(() => {});
+  Promise.resolve().then(() => B.insertExtractionLog({ ...entry, model: lastModel || entry.model })).catch(() => {});
 }
 export async function createShop(joinPasscode, shop, dishes) {
   const r = await B.createShop(joinPasscode, shop, dishes);

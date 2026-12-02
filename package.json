@@ -1,5 +1,15 @@
 {
+  "name": "find-shop-assistant",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/core.test.mjs",
+    "balance": "sh scripts/balance.sh"
+  },
   "dependencies": {
     "@tencent-ai/workbuddy-cloud-sdk": "^0.1.4-dev.ca27990.202610161713"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
   }
 }
