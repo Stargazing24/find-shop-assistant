@@ -10,3 +10,8 @@ node_modules/
 
 # 分享用的打包文件
 *.zip
+
+# 本地 OpenRouter key（绝不提交）
+.env
+.env.*
+!.env.example
