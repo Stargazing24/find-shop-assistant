@@ -15,3 +15,6 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# 录屏临时目录
+demo/.video_tmp/
