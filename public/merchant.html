@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>商家版</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=20261207">
 </head>
 <body>
   <header id="topbar"></header>
@@ -158,13 +158,13 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
-  <script src="/config.js"></script>
-  <script src="/app.js"></script>
+  <script src="/config.js?v=20261207"></script>
+  <script src="/app.js?v=20261207"></script>
   <script type="module">
-    import * as api from "./js/api.js";
-    import { renderNav } from "./js/nav.js";
-    import { createPhotoRecognizer, createDishEditor, createInfoForm } from "./js/shop-editor.js";
-    import { esc, WEEKDAY_CN, PROMO_KINDS, isPromoActive, promoWhen, promoValueText } from "./js/util.js";
+    import * as api from "./js/api.js?v=20261207";
+    import { renderNav } from "./js/nav.js?v=20261207";
+    import { createPhotoRecognizer, createDishEditor, createInfoForm } from "./js/shop-editor.js?v=20261207";
+    import { esc, WEEKDAY_CN, PROMO_KINDS, isPromoActive, promoWhen, promoValueText } from "./js/util.js?v=20261207";
     renderNav("merchant", "商家版");
 
     const $ = (s) => document.querySelector(s);
