@@ -328,6 +328,10 @@ export function search(shops, dishes, filters, nowISO, { includeDemo = false } =
       openStatus = true;
     }
 
+    // 当前营业状态：无论提问是否含时间条件，都算出来给回答模型用
+    const openNow = isOpen(s, nowISO);
+    const hoursText = todayHours(s, nowISO);
+
     const shown = (dishFilterActive ? matching : all.filter((d) => d.is_signature).concat(all.filter((d) => !d.is_signature)))
       .slice()
       .sort((a, b) => (b.is_signature === true) - (a.is_signature === true) || priceKey(a) - priceKey(b))
@@ -352,6 +356,8 @@ export function search(shops, dishes, filters, nowISO, { includeDemo = false } =
       dishPrices: all.map((d) => d.price).filter((p) => p !== null && p !== undefined),
       avgPrice: s.avg_price ?? null,
       openStatus,
+      openNow,
+      todayHours: hoursText,
       reasons,
     });
   }
@@ -439,6 +445,11 @@ export function templateAnswer(candidates, shopsById = {}, filters = emptyFilter
   return lines.join("\n");
 }
 
+function openStatusText(c) {
+  if (c.todayHours === "未提供") return "营业时间未提供";
+  return c.openNow ? "营业中" : "已打烊";
+}
+
 function shopDataBlock(candidates, shopsById) {
   const items = candidates.map((c, i) => {
     const s = shopsById[c.shopId] || {};
@@ -447,7 +458,8 @@ function shopDataBlock(candidates, shopsById) {
       店名: c.shopName,
       区域: s.area ?? null,
       人均: c.avgPrice,
-      营业状态: c.openStatus === true ? "营业中" : "未查询",
+      营业状态: openStatusText(c),
+      今日营业时间: c.todayHours === "未提供" ? null : c.todayHours,
       符合的菜品: c.matchedDishes.map((d) => ({ 菜名: d.name, 价格: d.price, 辣度: d.spicy_level, 素食: d.is_vegetarian })),
       符合原因: c.reasons,
       商家简介: s.description ?? null,

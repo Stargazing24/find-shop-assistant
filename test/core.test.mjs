@@ -70,6 +70,17 @@ test("budget boundary: price equal to budget counts", () => {
   assert.deepEqual(r.candidates.map((c) => c.shopId), ["demo-s1"]);
 });
 
+test("search: candidates always carry current open status, even without time condition", () => {
+  const r = core.search(shops, dishes, {}, TUE("12:00"), { includeDemo: true });
+  const c1 = r.candidates.find((c) => c.shopId === "demo-s1");
+  const c5 = r.candidates.find((c) => c.shopId === "demo-s5");
+  assert.ok(c1 && c5, "demo-s1 and demo-s5 should both be candidates");
+  assert.equal(c1.openNow, true);                                   // 营业中
+  assert.equal(c1.todayHours, core.todayHours(byId["demo-s1"], TUE("12:00")));
+  assert.equal(c5.openNow, null);                                   // opening_hours 为空
+  assert.equal(c5.todayHours, "未提供");
+});
+
 test("relaxOnce order", () => {
   assert.equal(core.relaxOnce({ budget: 10, spicy: "no_spicy" }).relaxed, "budget");
   assert.equal(core.relaxOnce({ budget: 10, spicy: "no_spicy" }, ["budget"]).relaxed, "spicy");
@@ -152,6 +163,19 @@ test("pipeline works with no LLM at all (rule + template)", async () => {
   const r = await core.runFindPipeline({ query: "现在想吃粥", nowISO: TUE("08:00"), shops, dishes, callLLM: null, includeDemo: true });
   assert.equal(r.parser, "rule"); assert.equal(r.templateReason, "no_llm");
   assert.deepEqual(r.candidates.map((c) => c.shopId), ["demo-s1"]);
+});
+
+test("pipeline: passes current open status to answer model without time condition", async () => {
+  const llm = scriptedLLM([
+    '{"budget":null,"open_at":null,"spicy":null,"vegetarian":true,"cuisine":[],"dish_keywords":[],"area":null,"unsupported":[]}',
+    "【绿野素食（演示）】香菇豆腐煲 32 元。",
+  ]);
+  await core.runFindPipeline({ query: "有没有素食", nowISO: TUE("12:00"), shops, dishes, callLLM: llm, includeDemo: true });
+  const user = llm.calls[1].user;
+  assert.ok(user.includes("<shop_data>"));
+  assert.ok(user.includes("营业状态"));
+  assert.ok(!user.includes("未查询"), "旧的“未查询”不应再出现");
+  assert.ok(/营业中|已打烊|营业时间未提供/.test(user));
 });
 
 test("extraction: validation, retry, null prices kept", async () => {
