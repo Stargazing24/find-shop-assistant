@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="/style.css">
   <style>
     .ask-row { display: flex; gap: 8px; }
-    .ask-row input { flex: 1; min-width: 0; }
-    .ask-row .btn { width: auto; flex-shrink: 0; padding: 10px 16px; font-size: 15px; }
+    .ask-row input { flex: 1; min-width: 0; height: 48px; }
+    .ask-row .btn { width: auto; flex-shrink: 0; padding: 10px 16px; font-size: 15px; height: 48px; }
     .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .examples .chip { font-size: 13px; white-space: normal; text-align: left; }
 
@@ -17,32 +17,39 @@
       background: #fff;
       color: var(--text);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 7px 16px;
       font-size: 14px;
       line-height: 1.3;
       cursor: pointer;
       white-space: nowrap;
     }
-    .chip:active { background: #f3f4f6; }
-    .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .chip:active { background: var(--gray-soft); }
+    .chip[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
 
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+    .filters { display: flex; flex-wrap: nowrap; gap: 8px; margin: 4px 0 10px; overflow-x: auto; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
     .list-head { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 2px 8px; }
     .list-head .title { font-size: 16px; font-weight: 600; }
     .list-head .count { font-size: 13px; color: var(--muted); }
     .linkbtn { background: none; border: none; color: var(--primary); font-size: 13px; cursor: pointer; padding: 0; }
 
     a.shop-card { display: block; color: inherit; text-decoration: none; }
-    a.shop-card:active { background: #fafafa; }
+    a.shop-card:active { background: var(--gray-soft); }
     .shop-card .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .shop-card .top > .badge { margin-left: 0; flex-shrink: 0; }
     .shop-card .dishes { font-size: 14px; color: var(--text); margin-top: 6px; }
     .shop-card .dishes .lbl { color: var(--muted); font-size: 13px; }
-    .shop-card .price { color: var(--primary); }
+    .shop-card .price { color: var(--primary); font-weight: 600; }
     .note-box { font-size: 13px; color: var(--muted); padding: 2px 4px 10px; }
     .answer { font-size: 15px; white-space: pre-wrap; }
     .ai-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
     .ai-head .title { font-size: 14px; color: var(--muted); }
+    #aiResult .card {
+      border-left: 3px solid var(--primary);
+      background: #fffaf7;
+      padding: 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
   </style>
 </head>
 <body>
