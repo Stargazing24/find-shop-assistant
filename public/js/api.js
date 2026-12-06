@@ -55,10 +55,13 @@ import * as core from "../core.mjs";
 import { local } from "./backend-local.js";
 import { cloud } from "./backend-cloud.js";
 
+const IS_LOCALHOST = ["127.0.0.1", "localhost"].includes(location.hostname);
+
 const DEFAULT_BACKEND = "local"; // 云端 RPC 建好后改为 "cloud"
 export const DEMO_MODE = true;   // 有真实店铺后改为 false
 
 function pickBackend() {
+  if (!IS_LOCALHOST) return "local"; // 公网版固定用演示数据，不允许切到云端
   let m = null;
   try {
     m = new URLSearchParams(location.search).get("backend");
@@ -79,7 +82,8 @@ export function setBackend(mode) {
 }
 
 // ---------------- AI 调用 ----------------
-// 浏览器只请求本地服务 /api/llm（server.mjs），由本地服务带 key 调用 OpenRouter。
+// 本机（127.0.0.1/localhost）运行：走本地 LLM 代理 server.mjs 的 /api/llm（服务端带 key 调用 OpenRouter）。
+// 公网（workbuddy.host）运行：走 WorkBuddy 内置模型 window.App.callLLM，不需要 API key。
 // 浏览器端没有任何 key。模型、max_tokens、temperature 都由服务端按 purpose 决定。
 export const AI_UNAVAILABLE = "AI 暂时不可用，可以用筛选按钮";
 let lastModel = null;
@@ -91,6 +95,7 @@ function purposeOf({ system, images }) {
 }
 
 async function callLLM(args) {
+  if (!IS_LOCALHOST) return window.App.callLLM(args); // 公网：走 WorkBuddy 内置模型，不需要 API key
   let res;
   try {
     res = await fetch("/api/llm", {

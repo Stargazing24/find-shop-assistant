@@ -1,7 +1,7 @@
 {
   "_note": "本地服务 server.mjs 使用的 OpenRouter 模型配置。模型名来自 https://openrouter.ai/api/v1/models（2026-12-02 选定）。不含 key。",
-  "text_model": "qwen/qwen3-235b-a22b-2507",
-  "vision_model": "qwen/qwen3-vl-235b-a22b-instruct",
+  "text_model": "deepseek/deepseek-v4-flash",
+  "vision_model": "z-ai/glm-5.3-flash",
   "temperature": 0,
   "max_tokens": { "parse": 500, "answer": 800, "extract": 2000 }
 }

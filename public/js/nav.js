@@ -1,6 +1,6 @@
 // nav.js — 顶部栏 + 学生 / 商家 / 管理员 切换（三个版本共用）
 // 用法：页面放 <header id="topbar"></header>，然后 renderNav("student" | "merchant" | "admin", "副标题")
-import { BACKEND, setBackend } from "./api.js";
+import { BACKEND } from "./api.js";
 import { esc } from "./util.js";
 
 const ROLES = [
@@ -24,8 +24,7 @@ export function renderNav(role, subtitle = "") {
   if (BACKEND === "local") {
     const bar = document.createElement("div");
     bar.className = "demo-bar";
-    bar.innerHTML = "本地演示模式：数据只保存在这个浏览器里。 <button type=\"button\">切换到云端</button>";
-    bar.querySelector("button").addEventListener("click", () => setBackend("cloud"));
+    bar.textContent = "演示版：店铺均为模拟数据，你的修改只保存在自己的浏览器里。";
     el.after(bar);
   }
 }

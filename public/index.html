@@ -255,7 +255,7 @@
         renderAI(r, q);
       } catch (e) {
         console.error(e);
-        aiEl.innerHTML = '<div class="card error">请求失败：' + esc(e.message || String(e)) + "</div>";
+        aiEl.innerHTML = '<div class="card error">AI 暂时不可用，可以先用下方的筛选按钮找店。</div>';
       } finally {
         asking = false;
         $("#askBtn").disabled = false;

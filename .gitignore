@@ -18,3 +18,7 @@ node_modules/
 
 # 录屏临时目录
 demo/.video_tmp/
+
+# WorkBuddy SDK 本地缓存
+.workbuddy/
+.wbapp_*.genie
