@@ -127,9 +127,9 @@ button.btn.secondary { background: #fff; color: var(--text); border: 1px solid v
   font-weight: 600;
 }
 .badge.demo { background: #fff6db; color: #a86b00; }
-.badge.open { background: var(--green-soft); color: var(--green); }
-.badge.closed { background: var(--red-soft); color: var(--red); }
-.badge.unknown { background: var(--gray-soft); color: var(--muted); }
+.badge.open { background: var(--green-soft); color: #157a42; }
+.badge.closed { background: var(--red-soft); color: #b3261e; }
+.badge.unknown { background: var(--gray-soft); color: #6b625b; }
 .badge.open::before {
   content: "";
   display: inline-block;
@@ -155,7 +155,7 @@ button.btn.secondary { background: #fff; color: var(--text); border: 1px solid v
   font-size: 13px;
   cursor: pointer;
 }
-.example-btn:hover { border-color: var(--primary); color: var(--primary); }
+.example-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
 .example-btn:active { background: var(--gray-soft); }
 
 /* 可折叠 */
@@ -169,7 +169,7 @@ details[open] summary { margin-bottom: 8px; }
 /* 未提供 */
 .na { color: var(--muted); }
 
-a { color: var(--primary); }
+a { color: var(--primary-dark); }
 
 /* 表格（商家编辑菜品、评估） */
 table {
@@ -226,15 +226,15 @@ table input, table select { font-size: 13px; padding: 4px 6px; }
 
 /* ===== v0.5：三个版本共用 ===== */
 .topbar-row { display: flex; align-items: center; gap: 8px; max-width: 960px; margin: 0 auto; }
-.topbar .brand { color: var(--primary); text-decoration: none; white-space: nowrap; font-size: 18px; font-weight: 700; }
+.topbar .brand { color: var(--primary-dark); text-decoration: none; white-space: nowrap; font-size: 18px; font-weight: 700; }
 .topbar .roles { margin-left: auto; display: flex; background: var(--gray-soft); border-radius: 999px; padding: 3px; flex-shrink: 0; }
 .topbar .roles a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
-.topbar .roles a[aria-current="page"] { background: #fff; color: var(--primary); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.topbar .roles a[aria-current="page"] { background: #fff; color: var(--primary-dark); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 @media (max-width: 420px) { .topbar .sub { display: none; } }
 .demo-bar { background: var(--primary-soft); color: var(--primary-dark); font-size: 13px; padding: 8px 16px; text-align: center; border-bottom: 1px solid var(--border); }
-.demo-bar button { background: none; border: none; color: var(--primary); font-size: 12px; text-decoration: underline; cursor: pointer; padding: 0; }
+.demo-bar button { background: none; border: none; color: var(--primary-dark); font-size: 12px; text-decoration: underline; cursor: pointer; padding: 0; }
 
-.badge.promo { background: var(--primary-soft); color: var(--primary); }
+.badge.promo { background: var(--primary-soft); color: var(--primary-dark); }
 .promo-line { font-size: 13px; color: var(--red); margin-top: 6px; }
 .notice-box { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 14px; margin-top: 10px; }
 .footer-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
@@ -242,7 +242,7 @@ table input, table select { font-size: 13px; padding: 4px 6px; }
 /* 标签页 */
 .tabs { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 12px; background: var(--gray-soft); border-radius: 999px; padding: 3px; }
 .tabs button { background: none; border: none; padding: 6px 14px; font-size: 14px; color: var(--muted); cursor: pointer; white-space: nowrap; border-radius: 999px; }
-.tabs button[aria-selected="true"] { background: #fff; color: var(--primary); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.tabs button[aria-selected="true"] { background: #fff; color: var(--primary-dark); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
 
 /* 数据卡片 */
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; }
