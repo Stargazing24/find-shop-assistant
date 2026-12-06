@@ -1,7 +1,7 @@
 // nav.js — 顶部栏 + 学生 / 商家 / 管理员 切换（三个版本共用）
 // 用法：页面放 <header id="topbar"></header>，然后 renderNav("student" | "merchant" | "admin", "副标题")
-import { BACKEND } from "./api.js";
-import { esc } from "./util.js";
+import { BACKEND } from "./api.js?v=20261207";
+import { esc } from "./util.js?v=20261207";
 
 const ROLES = [
   { key: "student", label: "学生", href: "/" },
