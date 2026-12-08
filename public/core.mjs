@@ -12,7 +12,7 @@ export const CORE_VERSION = "core_v1";
 // ---------------------------------------------------------------------------
 export const PROMPTS = {
   PARSER: {
-    version: "parser_v1",
+    version: "parser_v2",
     system: `你是校园找店助手的"问题解析器"。你的唯一任务是把学生的问题转换成 JSON 筛选条件，不回答问题本身。
 
 只输出一个 JSON 对象，不要输出任何其他文字，结构如下：
@@ -22,9 +22,11 @@ export const PROMPTS = {
 - budget：一餐愿意花的上限（元）。"30块以内""不超过30""人均30左右""三十块"都填 30。没提就填 null。
 - open_at：问"现在""还开着""这会儿"填 "now"；问具体时间填 24 小时制，如"晚上11点以后"填 "23:00"，"凌晨1点"填 "01:00"。没提就填 null。
 - spicy："不辣""不吃辣""清淡"填 "no_spicy"；"微辣""不太辣""一点点辣可以"填 "mild_ok"。没提填 null。
-- vegetarian：明确要素食才填 true，否则 null。
-- cuisine：菜系或店铺类型，如 粤菜、川菜、烧烤、素食、日料。dish_keywords：具体菜品词，如 面、粥、饭、饺子。
-- area：如 北门、南门、东门、西门。
+- vegetarian：明确要素食才填 true，否则 null。用户说 vegetarian / vegan / 素食 / 吃素时都填 true。
+- cuisine：菜系或店铺类型，如 粤菜、川菜、烧烤、日料。dish_keywords：具体菜品词，如 面、粥、饭、饺子。菜系放 cuisine，具体菜品放 dish_keywords，不要把菜品词放进 cuisine。
+- 语言与词表（重要）：无论用户用什么语言提问，cuisine 和 dish_keywords 必须输出中文，不能保留英文。例如 noodles→面，beef noodles→牛肉面，dumplings→饺子，BBQ→烧烤，congee→粥。
+- area：只能取 "北门"、"南门"、"东门" 或 null。英文 north gate→北门，south gate→南门，east gate→东门；其他地点一律 null，不能保留英文。
+- vegetarian 的清洗：用户说 vegetarian / vegan / 素食 / 吃素时，vegetarian 填 true，cuisine 里不要保留"素食"或"vegetarian"，否则会把结果错误地限制成只卖素食的店。
 - unsupported：系统没有数据的需求，必须列出，例如 "排队时间"、"过敏"、"口味评价"、"外卖或点单"、"停车"。
 - 不要猜测学生没说的条件。
 
@@ -34,6 +36,7 @@ export const PROMPTS = {
 问题：有什么好吃的 → {"budget": null, "open_at": null, "spicy": null, "vegetarian": null, "cuisine": [], "dish_keywords": [], "area": null, "unsupported": ["口味评价"]}
 问题：不太辣的，人均三十左右 → {"budget": 30, "open_at": null, "spicy": "mild_ok", "vegetarian": null, "cuisine": [], "dish_keywords": [], "area": null, "unsupported": []}
 问题：30块以内、不辣、现在还开着的晚饭 → {"budget": 30, "open_at": "now", "spicy": "no_spicy", "vegetarian": null, "cuisine": [], "dish_keywords": [], "area": null, "unsupported": []}
+问题：Where can I get dumplings near the east gate? → {"budget": null, "open_at": null, "spicy": null, "vegetarian": null, "cuisine": [], "dish_keywords": ["饺子"], "area": "东门", "unsupported": []}
 注意最后一个例子："30块以内"里的 30 是预算，不是某道菜的价格。`,
   },
   ANSWER: {
@@ -228,6 +231,99 @@ function toStrArray(v) {
   return v.filter((x) => x !== null && x !== undefined && String(x).trim() !== "").map((x) => String(x).trim());
 }
 
+// ---------------------------------------------------------------------------
+// Parser output cleanup
+// The LLM sometimes keeps English area / dish words, or leaves "素食" in
+// cuisine even when the prompt asks for Chinese. Normalize in validateFilters
+// so every parser path (LLM, rule parser, search) gets the same shape. This is
+// cleaning only: search / rank / guard logic is unchanged.
+// ---------------------------------------------------------------------------
+const AREA_VALUES = new Set(["北门", "南门", "东门", "西门"]);
+const DISH_TERMS = new Set(["面", "牛肉面", "饺子", "馄饨", "粥", "饭", "炒饭", "串", "包子", "饼", "汤", "麻辣烫"]);
+const FOOD_ALIASES = [
+  [/\bbeef\s+noodles?\b/i, "牛肉面"],
+  [/\bnoodles?\b/i, "面"],
+  [/\bdumplings?\b/i, "饺子"],
+  [/\bwontons?\b/i, "馄饨"],
+  [/\b(?:congee|porridge)\b/i, "粥"],
+  [/\b(?:barbecue|bbq)\b/i, "烧烤"],
+  [/\bhot\s*pot\b/i, "火锅"],
+  [/\bfried\s+rice\b/i, "炒饭"],
+  [/\brice\b/i, "饭"],
+  [/\bskewers?\b/i, "串"],
+  [/\b(?:baozi|buns?)\b/i, "包子"],
+  [/\bpancakes?\b/i, "饼"],
+  [/\bsoup\b/i, "汤"],
+];
+const CUISINE_ALIASES = [
+  [/\bcantonese\b/i, "粤菜"],
+  [/\b(?:sichuan|szechuan)\b/i, "川菜"],
+  [/\bhunan\b/i, "湘菜"],
+  [/\b(?:japanese|sushi)\b/i, "日料"],
+  [/\bkorean\b/i, "韩餐"],
+  [/\bwestern\b/i, "西餐"],
+];
+const VEG_RE = /素食|纯素|吃素|素菜|vegetarian|vegan|plant\s*[- ]?\s*based/i;
+
+function normalizeArea(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  if (AREA_VALUES.has(raw)) return raw;
+  if (/北门|\b(?:north|northern)\b/i.test(raw)) return "北门";
+  if (/南门|\b(?:south|southern)\b/i.test(raw)) return "南门";
+  if (/东门|\b(?:east|eastern)\b/i.test(raw)) return "东门";
+  if (/西门|\b(?:west|western)\b/i.test(raw)) return "西门";
+  return null;
+}
+
+function translateFood(value) {
+  const s = String(value ?? "").trim();
+  if (!s || /[\u4e00-\u9fff]/.test(s)) return s;
+  const lower = s.replace(/\s+/g, " ").toLowerCase();
+  for (const [re, zh] of FOOD_ALIASES) if (re.test(lower)) return zh;
+  return s;
+}
+
+function translateCuisine(value) {
+  const s = String(value ?? "").trim();
+  if (!s || /[\u4e00-\u9fff]/.test(s)) return s;
+  const lower = s.replace(/\s+/g, " ").toLowerCase();
+  for (const [re, zh] of CUISINE_ALIASES) if (re.test(lower)) return zh;
+  return translateFood(s);
+}
+
+function pushUnique(list, value) {
+  if (value && !list.includes(value)) list.push(value);
+}
+
+function normalizeParsedFilters(f) {
+  const cuisine = [];
+  const dishKeywords = [];
+  let vegetarian = f.vegetarian === true;
+
+  for (const raw of f.cuisine || []) {
+    const token = String(raw ?? "").trim();
+    if (!token) continue;
+    if (VEG_RE.test(token)) { vegetarian = true; continue; }
+    const cleaned = translateCuisine(token);
+    if (!cleaned) continue;
+    if (DISH_TERMS.has(cleaned)) pushUnique(dishKeywords, cleaned);
+    else pushUnique(cuisine, cleaned);
+  }
+  for (const raw of f.dish_keywords || []) {
+    const token = String(raw ?? "").trim();
+    if (!token) continue;
+    if (VEG_RE.test(token)) { vegetarian = true; continue; }
+    pushUnique(dishKeywords, translateFood(token));
+  }
+
+  f.vegetarian = vegetarian ? true : null;
+  f.cuisine = cuisine;
+  f.dish_keywords = dishKeywords;
+  f.area = normalizeArea(f.area);
+  return f;
+}
+
 export function validateFilters(obj) {
   const errors = [];
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { ok: false, value: null, errors: ["not an object"] };
@@ -247,6 +343,7 @@ export function validateFilters(obj) {
   v.dish_keywords = toStrArray(obj.dish_keywords);
   v.area = obj.area ? String(obj.area).trim() || null : null;
   v.unsupported = toStrArray(obj.unsupported);
+  normalizeParsedFilters(v);
   return { ok: errors.length === 0, value: v, errors };
 }
 

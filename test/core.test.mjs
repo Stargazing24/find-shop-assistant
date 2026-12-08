@@ -47,6 +47,24 @@ test("ruleParse: key patterns", () => {
   assert.ok(core.ruleParse("哪家排队时间短", TUE("12:00")).unsupported.includes("排队时间"));
 });
 
+test("validateFilters: English area is mapped and vegetarian is moved out of cuisine", () => {
+  assert.equal(core.validateFilters({ area: "north gate" }).value.area, "北门");
+  assert.equal(core.validateFilters({ area: "South Gate" }).value.area, "南门");
+  assert.equal(core.validateFilters({ area: "east" }).value.area, "东门");
+  const veg = core.validateFilters({ cuisine: ["素食"], dish_keywords: [], vegetarian: null }).value;
+  assert.equal(veg.vegetarian, true);
+  assert.deepEqual(veg.cuisine, []);
+});
+
+test("validateFilters: English dish/cuisine words become Chinese", () => {
+  const f = core.validateFilters({
+    cuisine: ["BBQ", "congee"],
+    dish_keywords: ["noodles", "beef noodles", "dumplings"],
+  }).value;
+  assert.deepEqual(f.cuisine, ["烧烤"]);
+  assert.deepEqual(f.dish_keywords, ["粥", "面", "牛肉面", "饺子"]);
+});
+
 test("search with expected filters returns expected shops for every scored case", () => {
   for (const c of cases) {
     if (c.expected_shop_ids === null) continue;
@@ -107,6 +125,16 @@ function scriptedLLM(responses) {
   fn.calls = calls;
   return fn;
 }
+
+test("pipeline: English parser output is cleaned before search", async () => {
+  const parse = '{"budget":null,"open_at":null,"spicy":null,"vegetarian":null,"cuisine":[],"dish_keywords":["noodles"],"area":"north gate","unsupported":[]}';
+  const llm = scriptedLLM([parse, "【陈记粤式粥粉面（演示）】有牛腩面，【深夜面馆（演示）】有牛肉面。"]);
+  const r = await core.runFindPipeline({ query: "Any noodles near the north gate?", nowISO: TUE("12:00"), shops, dishes, callLLM: llm, includeDemo: true });
+  assert.equal(r.parser, "llm");
+  assert.equal(r.filters.area, "北门");
+  assert.deepEqual(r.filters.dish_keywords, ["面"]);
+  assert.deepEqual(r.candidates.map((c) => c.shopId).sort(), ["demo-s1", "demo-s3"]);
+});
 
 test("pipeline: LLM parse + grounded answer", async () => {
   const llm = scriptedLLM([
