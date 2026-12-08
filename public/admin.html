@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>数据中控台</title>
-  <link rel="stylesheet" href="/style.css?v=20261207">
+  <link rel="stylesheet" href="/style.css?v=20261208">
   <style>
     .trend { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; align-items: end; height: 120px; padding-top: 8px; }
     .trend .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
@@ -68,13 +68,13 @@
     </section>
   </div>
 
-  <script src="/vendor/workbuddy-cloud-sdk.js?v=20261207"></script>
-  <script src="/config.js?v=20261207"></script>
-  <script src="/app.js?v=20261207"></script>
+  <script src="/vendor/workbuddy-cloud-sdk.js?v=20261208"></script>
+  <script src="/config.js?v=20261208"></script>
+  <script src="/app.js?v=20261208"></script>
   <script type="module">
-    import * as api from "./js/api.js?v=20261207";
-    import { renderNav } from "./js/nav.js?v=20261207";
-    import { esc, filtersLabel } from "./js/util.js?v=20261207";
+    import * as api from "./js/api.js?v=20261208";
+    import { renderNav } from "./js/nav.js?v=20261208";
+    import { esc, filtersLabel } from "./js/util.js?v=20261208";
     renderNav("admin", "数据中控台");
 
     const $ = (s) => document.querySelector(s);

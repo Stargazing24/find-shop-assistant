@@ -1,6 +1,6 @@
 // shop-editor.js — 商家版共用的编辑组件：菜单照片识别、菜品表格、店铺信息表单
-import { esc, WEEKDAY_CN, AREAS, newId } from "./util.js?v=20261207";
-import { extractMenu } from "./api.js?v=20261207";
+import { esc, WEEKDAY_CN, AREAS, newId } from "./util.js?v=20261208";
+import { extractMenu } from "./api.js?v=20261208";
 
 // ---------------- 图片压缩（长边 ≤1600 的 JPEG dataURL） ----------------
 async function compressImage(file, maxDim = 1600, quality = 0.85) {

@@ -51,9 +51,9 @@
 // resetLocalData() → void                      仅本地模式：清空并重新导入演示数据
 // ─────────────────────────────────────────────────────────────────────────────
 
-import * as core from "../core.mjs?v=20261207";
-import { local } from "./backend-local.js?v=20261207";
-import { cloud } from "./backend-cloud.js?v=20261207";
+import * as core from "../core.mjs?v=20261208";
+import { local } from "./backend-local.js?v=20261208";
+import { cloud } from "./backend-cloud.js?v=20261208";
 
 const IS_LOCALHOST = ["127.0.0.1", "localhost"].includes(location.hostname);
 

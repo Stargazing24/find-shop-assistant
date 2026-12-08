@@ -1,5 +1,5 @@
 // util.js — 页面共用的小工具（纯函数，不读写数据）
-import { localParts } from "../core.mjs?v=20261207";
+import { localParts } from "../core.mjs?v=20261208";
 
 export function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

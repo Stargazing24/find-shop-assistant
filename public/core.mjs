@@ -12,7 +12,7 @@ export const CORE_VERSION = "core_v1";
 // ---------------------------------------------------------------------------
 export const PROMPTS = {
   PARSER: {
-    version: "parser_v2",
+    version: "parser_v4",
     system: `你是校园找店助手的"问题解析器"。你的唯一任务是把学生的问题转换成 JSON 筛选条件，不回答问题本身。
 
 只输出一个 JSON 对象，不要输出任何其他文字，结构如下：

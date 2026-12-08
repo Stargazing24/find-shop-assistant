@@ -5,8 +5,8 @@
 //   events:    shop_events 行 [{created_at, event, shop_id, source, filters, result_count, visit_id}]
 //   queryLogs: query_logs 行  [{created_at, query, filters, parser, candidate_shop_ids, used_template}]
 //   shops:     shops 行
-import { filtersLabel } from "./util.js?v=20261207";
-import { localParts } from "../core.mjs?v=20261207";
+import { filtersLabel } from "./util.js?v=20261208";
+import { localParts } from "../core.mjs?v=20261208";
 
 // 按北京时间取日期 YYYY-MM-DD
 function bjDate(t) {

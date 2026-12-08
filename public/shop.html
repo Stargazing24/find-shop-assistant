@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
   <title>店铺主页</title>
-  <link rel="stylesheet" href="/style.css?v=20261207">
+  <link rel="stylesheet" href="/style.css?v=20261208">
 </head>
 <body>
   <header id="topbar"></header>
@@ -13,14 +13,14 @@
     <div class="card loading">加载中…</div>
   </div>
 
-  <script src="/vendor/workbuddy-cloud-sdk.js?v=20261207"></script>
-  <script src="/config.js?v=20261207"></script>
-  <script src="/app.js?v=20261207"></script>
+  <script src="/vendor/workbuddy-cloud-sdk.js?v=20261208"></script>
+  <script src="/config.js?v=20261208"></script>
+  <script src="/app.js?v=20261208"></script>
   <script type="module">
-    import * as core from "./core.mjs?v=20261207";
-    import { getShop, logEvent } from "./js/api.js?v=20261207";
-    import { renderNav } from "./js/nav.js?v=20261207";
-    import { isPromoActive, promoWhen, promoValueText, PROMO_KINDS } from "./js/util.js?v=20261207";
+    import * as core from "./core.mjs?v=20261208";
+    import { getShop, logEvent } from "./js/api.js?v=20261208";
+    import { renderNav } from "./js/nav.js?v=20261208";
+    import { isPromoActive, promoWhen, promoValueText, PROMO_KINDS } from "./js/util.js?v=20261208";
     renderNav("student", "店铺主页");
 
     const $ = (s) => document.querySelector(s);

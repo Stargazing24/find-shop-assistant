@@ -5,8 +5,8 @@
 // - 管理码只存 SHA-256 哈希，明文只在新建店铺或重置时返回一次。
 // - 本地模式没有真正的口令保护（入驻口令、管理员口令任意输入均可），只用于演示和开发。
 // 接口与 backend-cloud.js 完全一致，由 api.js 选择使用哪一个。
-import { newId, isPromoActive } from "./util.js?v=20261207";
-import { shopStats, adminOverview } from "./stats.js?v=20261207";
+import { newId, isPromoActive } from "./util.js?v=20261208";
+import { shopStats, adminOverview } from "./stats.js?v=20261208";
 
 const KEY = "fsa_local_db_v1";
 let db = null;
